@@ -13,7 +13,20 @@ select,input[type=search]{border:1px solid var(--line);border-radius:9px;padding
 .q{padding:15px;margin:11px 0;box-shadow:none}.qhead{display:flex;gap:7px;justify-content:space-between;flex-wrap:wrap}.tag{font-size:11px;background:#edf1ff;color:#4358a6;padding:3px 8px;border-radius:30px}.qtext{font-weight:700;margin:11px 0}.opts{display:grid;gap:7px}.opt{display:flex;gap:9px;border:1px solid var(--line);padding:8px 10px;border-radius:9px;cursor:pointer}.opt input{margin-top:5px;accent-color:var(--blue)}.opt.chosen{background:var(--pale);border-color:#91a4ee}
 textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.answer{display:none;background:#f4f8f6;border-left:3px solid var(--green);padding:12px;border-radius:8px;margin-top:11px;font-size:14px}.answer.show{display:block}.answer b{color:var(--green)}.progress{height:8px;background:#e9edf5;border-radius:20px;overflow:hidden}.progress i{display:block;background:var(--blue);height:100%;width:0}.hidden{display:none!important}.score{font-size:28px;color:var(--blue);font-weight:800}.index-group{margin:12px 0}.index-group h3{position:sticky;top:0;background:#fff;padding:8px 0;z-index:1}.index-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px}.index-item{display:block;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}.index-item:hover{border-color:#91a4ee;background:var(--pale)}.index-item small{display:block;color:var(--muted);font-size:11px}.resume-note{padding:10px;background:#f6f8fc;border-radius:9px;margin:10px 0}
 @media(max-width:760px){.layout{display:block;margin-top:12px}aside{position:static;margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+
+.quick-search{position:sticky;top:0;z-index:50;background:var(--bg,#f5f7fb);padding:10px 16px;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(20,30,60,.06)}
+.quick-search-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.quick-search strong{font-size:14px;white-space:nowrap}
+.quick-search input{flex:1;min-width:120px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.quick-search button{padding:10px 16px;border:0;border-radius:9px;background:var(--primary,#425bd5);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.quick-search small{width:100%;color:var(--muted);font-size:12px}
 </style></head><body><header><h1>操作系统期末刷题系统 · V3</h1><p>《操作系统教程》第6版七章知识体系｜405道题｜含老师作业专项与变式训练｜离线运行</p></header>
+<div class="quick-search"><div class="quick-search-inner">
+<strong>按题号直达</strong>
+<input id="quickQuestionNumber" type="number" min="1" max="405" inputmode="numeric" placeholder="输入题号，例如 128">
+<button type="button" id="quickQuestionGo">跳转</button>
+<small id="quickQuestionHint">共405道题。输入题号后按回车或点击跳转，无需翻章节。</small>
+</div></div>
 <div class="layout"><aside><b>学习导航</b><nav id="nav">
 <button class="active" data-view="home">学习总览</button><button data-view="mock">模拟考试</button><button data-view="bank">全部题库</button><button data-view="index">题目索引目录</button><button data-action="resume">继续上次浏览</button>
 <button data-view="chapter" data-ch="第一章">第一章 概述</button><button data-view="chapter" data-ch="第二章">第二章 处理器管理</button><button data-view="chapter" data-ch="第三章">第三章 存储管理</button><button data-view="chapter" data-ch="第四章">第四章 设备管理</button><button data-view="chapter" data-ch="第五章">第五章 文件管理</button><button data-view="chapter" data-ch="第六章">第六章 并发与死锁</button><button data-view="chapter" data-ch="第七章">第七章 网络环境</button><button data-view="wrong">错题本</button></nav><p class="muted">答题记录保存在当前浏览器。建议先独立作答，再看解析。</p><button class="btn" onclick="resetAll()">清空本机记录</button></aside>
@@ -6051,6 +6064,22 @@ function renderIndex(box){
   document.getElementById("indexType").onchange=draw;
   draw();
 }
+
+function quickJumpByNumber(){
+  const input=document.getElementById("quickQuestionNumber");
+  const hint=document.getElementById("quickQuestionHint");
+  const n=Number(input.value);
+  if(!Number.isInteger(n)||n<1||n>Q.length){
+    hint.textContent="请输入1到"+Q.length+"之间的有效题号。";
+    input.focus();
+    return;
+  }
+  const q=Q[n-1];
+  if(!q){hint.textContent="没有找到第"+n+"题。";return;}
+  hint.textContent="正在跳转：第"+n+"题（"+q.ch+" · "+q.type+"）";
+  jumpToQuestion(q.id,q.ch);
+}
+
 function jumpToQuestion(id,ch){
   view("chapter",ch);
   setTimeout(()=>{
@@ -6097,5 +6126,11 @@ window.addEventListener("scroll",()=>{
 
 function resetAll(){if(confirm("确定清空本浏览器中的所有答题记录和错题吗？")){saved.ans={};saved.wrong=[];persist();view("home")}}
 stats();
+
+const quickGo=document.getElementById("quickQuestionGo");
+const quickInput=document.getElementById("quickQuestionNumber");
+if(quickGo)quickGo.onclick=quickJumpByNumber;
+if(quickInput)quickInput.addEventListener("keydown",e=>{if(e.key==="Enter")quickJumpByNumber()});
+
 setTimeout(autoResume,120);
 </script></body></html>
