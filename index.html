@@ -5997,7 +5997,7 @@ const Q = [
     "why": "分清两类关系。<br>互斥：取号机用mutex。<br>同步：顾客用V(customer)通知营业员有人，营业员用V(salesperson)叫号。<br>顾客被叫到后离开座位，所以V(seats)。<br>顺序：先P(seats)再P(mutex)，避免占着取号机等座位。",
     "aText": "顾客：P(seats); P(mutex); 取号; V(mutex); V(customer); P(salesperson); V(seats); 接受服务;<br>营业员：while(true){ P(customer); V(salesperson); 服务; }"
   }
-]服务; }"}];
+];
 const saved=JSON.parse(localStorage.getItem("osV2")||'{"ans":{},"wrong":[]}');let active="home",chapter="第一章",examDone=false,examAnswers={};
 function persist(){localStorage.setItem("osV2",JSON.stringify(saved));stats()}
 function stats(){let a=Object.keys(saved.ans).length,mc=Q.filter(x=>x.type==="选择"&&saved.ans[x.id]!==undefined),right=mc.filter(x=>saved.ans[x.id]===x.a).length;document.getElementById("done").textContent=a;document.getElementById("wrong").textContent=saved.wrong.length;document.getElementById("rate").textContent=mc.length?Math.round(right/mc.length*100)+"%":"—";let p=Math.round(a/Q.length*100);document.getElementById("pct").textContent=p+"%";document.getElementById("bar").style.width=p+"%"}
