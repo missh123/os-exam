@@ -6064,6 +6064,14 @@ function saveResumePosition(id){
     localStorage.setItem("osResumeV1",JSON.stringify(data));
   }catch(e){}
 }
+function autoResume(){
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem("osResumeV1")||"null")}catch(e){}
+  if(!data||!data.qid)return;
+  const q=Q.find(x=>x.id===data.qid);
+  if(!q)return;
+  jumpToQuestion(q.id,q.ch);
+}
 function resumeLast(){
   let data=null;
   try{data=JSON.parse(localStorage.getItem("osResumeV1")||"null")}catch(e){}
@@ -6089,4 +6097,5 @@ window.addEventListener("scroll",()=>{
 
 function resetAll(){if(confirm("确定清空本浏览器中的所有答题记录和错题吗？")){saved.ans={};saved.wrong=[];persist();view("home")}}
 stats();
+setTimeout(autoResume,120);
 </script></body></html>
