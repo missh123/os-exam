@@ -11,11 +11,11 @@ h2{font-size:20px;margin:0 0 5px}h3{margin:0 0 8px;font-size:16px}.muted{color:v
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.btn{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:white;color:#344054;font-weight:650;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:disabled{opacity:.5}
 select,input[type=search]{border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink)}
 .q{padding:15px;margin:11px 0;box-shadow:none}.qhead{display:flex;gap:7px;justify-content:space-between;flex-wrap:wrap}.tag{font-size:11px;background:#edf1ff;color:#4358a6;padding:3px 8px;border-radius:30px}.qtext{font-weight:700;margin:11px 0}.opts{display:grid;gap:7px}.opt{display:flex;gap:9px;border:1px solid var(--line);padding:8px 10px;border-radius:9px;cursor:pointer}.opt input{margin-top:5px;accent-color:var(--blue)}.opt.chosen{background:var(--pale);border-color:#91a4ee}
-textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.answer{display:none;background:#f4f8f6;border-left:3px solid var(--green);padding:12px;border-radius:8px;margin-top:11px;font-size:14px}.answer.show{display:block}.answer b{color:var(--green)}.progress{height:8px;background:#e9edf5;border-radius:20px;overflow:hidden}.progress i{display:block;background:var(--blue);height:100%;width:0}.hidden{display:none!important}.score{font-size:28px;color:var(--blue);font-weight:800}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.answer{display:none;background:#f4f8f6;border-left:3px solid var(--green);padding:12px;border-radius:8px;margin-top:11px;font-size:14px}.answer.show{display:block}.answer b{color:var(--green)}.progress{height:8px;background:#e9edf5;border-radius:20px;overflow:hidden}.progress i{display:block;background:var(--blue);height:100%;width:0}.hidden{display:none!important}.score{font-size:28px;color:var(--blue);font-weight:800}.index-group{margin:12px 0}.index-group h3{position:sticky;top:0;background:#fff;padding:8px 0;z-index:1}.index-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px}.index-item{display:block;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}.index-item:hover{border-color:#91a4ee;background:var(--pale)}.index-item small{display:block;color:var(--muted);font-size:11px}.resume-note{padding:10px;background:#f6f8fc;border-radius:9px;margin:10px 0}
 @media(max-width:760px){.layout{display:block;margin-top:12px}aside{position:static;margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><header><h1>操作系统期末刷题系统 · V3</h1><p>《操作系统教程》第6版七章知识体系｜405道题｜含老师作业专项与变式训练｜离线运行</p></header>
 <div class="layout"><aside><b>学习导航</b><nav id="nav">
-<button class="active" data-view="home">学习总览</button><button data-view="mock">模拟考试</button><button data-view="bank">全部题库</button>
+<button class="active" data-view="home">学习总览</button><button data-view="mock">模拟考试</button><button data-view="bank">全部题库</button><button data-view="index">题目索引目录</button><button data-action="resume">继续上次浏览</button>
 <button data-view="chapter" data-ch="第一章">第一章 概述</button><button data-view="chapter" data-ch="第二章">第二章 处理器管理</button><button data-view="chapter" data-ch="第三章">第三章 存储管理</button><button data-view="chapter" data-ch="第四章">第四章 设备管理</button><button data-view="chapter" data-ch="第五章">第五章 文件管理</button><button data-view="chapter" data-ch="第六章">第六章 并发与死锁</button><button data-view="chapter" data-ch="第七章">第七章 网络环境</button><button data-view="wrong">错题本</button></nav><p class="muted">答题记录保存在当前浏览器。建议先独立作答，再看解析。</p><button class="btn" onclick="resetAll()">清空本机记录</button></aside>
 <main><section id="home"><div class="panel"><h2>你的考前题库</h2><p class="muted">共405道：其中老师原题227道，其余为原有练习题。</p><div class="stats"><div class="stat"><b>405</b><small>总题量</small></div><div class="stat"><b id="done">0</b><small>已作答</small></div><div class="stat"><b id="wrong">0</b><small>错题数</small></div><div class="stat"><b id="rate">—</b><small>选择题正确率</small></div></div><p class="muted">整体练习进度 <span id="pct">0%</span></p><div class="progress"><i id="bar"></i></div></div>
 <div class="panel"><h3>题量分布</h3><div class="stats"><div class="stat"><b>320</b><small>单项选择</small></div><div class="stat"><b>41</b><small>计算题</small></div><div class="stat"><b>28</b><small>应用题</small></div><div class="stat"><b>16</b><small>算法题</small></div></div></div>
@@ -6001,14 +6001,92 @@ const Q = [
 const saved=JSON.parse(localStorage.getItem("osV2")||'{"ans":{},"wrong":[]}');let active="home",chapter="第一章",examDone=false,examAnswers={};
 function persist(){localStorage.setItem("osV2",JSON.stringify(saved));stats()}
 function stats(){let a=Object.keys(saved.ans).length,mc=Q.filter(x=>x.type==="选择"&&saved.ans[x.id]!==undefined),right=mc.filter(x=>saved.ans[x.id]===x.a).length;document.getElementById("done").textContent=a;document.getElementById("wrong").textContent=saved.wrong.length;document.getElementById("rate").textContent=mc.length?Math.round(right/mc.length*100)+"%":"—";let p=Math.round(a/Q.length*100);document.getElementById("pct").textContent=p+"%";document.getElementById("bar").style.width=p+"%"}
-document.getElementById("nav").onclick=e=>{let b=e.target.closest("button[data-view]");if(b)view(b.dataset.view,b.dataset.ch)};
+document.getElementById("nav").onclick=e=>{let b=e.target.closest("button[data-view],button[data-action]");if(!b)return;if(b.dataset.action==="resume"){resumeLast();return}if(b.dataset.view)view(b.dataset.view,b.dataset.ch)};
 function view(v,c){active=v;if(c)chapter=c;document.getElementById("home").classList.toggle("hidden",v!=="home");document.getElementById("content").classList.toggle("hidden",v==="home");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v&&(v!=="chapter"||b.dataset.ch===chapter)));if(v!=="home")render();scrollTo({top:0,behavior:"smooth"})}
-function render(){let box=document.getElementById("content");box.innerHTML="";if(active==="mock"){mock(box);return}let arr=active==="wrong"?Q.filter(x=>saved.wrong.includes(x.id)):active==="chapter"?Q.filter(x=>x.ch===chapter):Q;let title=active==="wrong"?"错题本":active==="chapter"?chapter+"练习":"全部题库";box.innerHTML=`<div class="panel"><h2>${title}</h2><p class="muted">当前 ${arr.length} 道题。可按题型筛选，选择题自动判分，主观题对照参考答案自评。</p><div class="toolbar"><select id="filter"><option value="全部">全部题型</option><option>选择</option><option>计算</option><option>应用</option><option>算法</option></select><input id="search" type="search" placeholder="搜索题目关键词"><button class="btn" onclick="allAnswers(true)">展开答案</button><button class="btn" onclick="allAnswers(false)">收起答案</button></div></div><div id="list"></div>`;function draw(){let f=document.getElementById("filter").value,s=document.getElementById("search").value;let xs=arr.filter(x=>(f==="全部"||x.type===f)&&(!s||x.q.includes(s)||x.ch.includes(s)));let l=document.getElementById("list");l.innerHTML="";if(!xs.length){l.innerHTML='<div class="panel">没有符合条件的题目。</div>';return}xs.forEach(x=>l.appendChild(card(x,false)))}document.getElementById("filter").onchange=draw;document.getElementById("search").oninput=draw;draw()}
-function card(x,exam){let d=document.createElement("article");d.className="q";let state=exam?examAnswers:saved.ans;let opts=x.type==="选择"?`<div class="opts">${x.opts.map((o,i)=>`<label class="opt"><input type="radio" name="${x.id}" value="${i}" ${state[x.id]===i?"checked":""}><span>${"ABCDEF"[i]}. ${o}</span></label>`).join("")}</div>`:`<textarea id="in-${x.id}" placeholder="写下你的答案或计算步骤">${state[x.id]||""}</textarea>`;let ans=x.type==="选择"?`正确选项：${"ABCDEF"[x.a]}．${x.opts[x.a]}`:x.aText;d.innerHTML=`<div class="qhead"><span class="tag">${x.ch} · ${x.type} · ${x.score}分</span><span class="tag">${x.level}</span></div><div class="qtext">${x.q}</div>${opts}<div class="toolbar"><button class="btn primary" onclick="saveQ('${x.id}',${exam})">${x.type==="选择"?"提交答案":"保存作答"}</button><button class="btn" onclick="toggle('${x.id}')">查看答案与解析</button></div><div class="answer" id="ans-${x.id}"><b>参考答案</b><div>${ans}</div><p><b>解析：</b>${x.why}</p></div>`;if(x.type==="选择"){d.querySelectorAll("input").forEach(i=>i.onchange=()=>{d.querySelectorAll(".opt").forEach(o=>o.classList.remove("chosen"));i.closest(".opt").classList.add("chosen");state[x.id]=+i.value;if(!exam)persist()})}return d}
+function render(){let box=document.getElementById("content");box.innerHTML="";if(active==="mock"){mock(box);return}if(active==="index"){renderIndex(box);return}let arr=active==="wrong"?Q.filter(x=>saved.wrong.includes(x.id)):active==="chapter"?Q.filter(x=>x.ch===chapter):Q;let title=active==="wrong"?"错题本":active==="chapter"?chapter+"练习":"全部题库";box.innerHTML=`<div class="panel"><h2>${title}</h2><p class="muted">当前 ${arr.length} 道题。可按题型筛选，选择题自动判分，主观题对照参考答案自评。</p><div class="toolbar"><select id="filter"><option value="全部">全部题型</option><option>选择</option><option>计算</option><option>应用</option><option>算法</option></select><input id="search" type="search" placeholder="搜索题目关键词"><button class="btn" onclick="allAnswers(true)">展开答案</button><button class="btn" onclick="allAnswers(false)">收起答案</button></div></div><div id="list"></div>`;function draw(){let f=document.getElementById("filter").value,s=document.getElementById("search").value;let xs=arr.filter(x=>(f==="全部"||x.type===f)&&(!s||x.q.includes(s)||x.ch.includes(s)));let l=document.getElementById("list");l.innerHTML="";if(!xs.length){l.innerHTML='<div class="panel">没有符合条件的题目。</div>';return}xs.forEach(x=>l.appendChild(card(x,false)))}document.getElementById("filter").onchange=draw;document.getElementById("search").oninput=draw;draw()}
+function card(x,exam){let d=document.createElement("article");d.className="q";d.dataset.qid=x.id;let state=exam?examAnswers:saved.ans;let opts=x.type==="选择"?`<div class="opts">${x.opts.map((o,i)=>`<label class="opt"><input type="radio" name="${x.id}" value="${i}" ${state[x.id]===i?"checked":""}><span>${"ABCDEF"[i]}. ${o}</span></label>`).join("")}</div>`:`<textarea id="in-${x.id}" placeholder="写下你的答案或计算步骤">${state[x.id]||""}</textarea>`;let ans=x.type==="选择"?`正确选项：${"ABCDEF"[x.a]}．${x.opts[x.a]}`:x.aText;d.innerHTML=`<div class="qhead"><span class="tag">${x.ch} · ${x.type} · ${x.score}分</span><span class="tag">${x.level}</span></div><div class="qtext">${x.q}</div>${opts}<div class="toolbar"><button class="btn primary" onclick="saveQ('${x.id}',${exam})">${x.type==="选择"?"提交答案":"保存作答"}</button><button class="btn" onclick="toggle('${x.id}')">查看答案与解析</button></div><div class="answer" id="ans-${x.id}"><b>参考答案</b><div>${ans}</div><p><b>解析：</b>${x.why}</p></div>`;if(x.type==="选择"){d.querySelectorAll("input").forEach(i=>i.onchange=()=>{d.querySelectorAll(".opt").forEach(o=>o.classList.remove("chosen"));i.closest(".opt").classList.add("chosen");state[x.id]=+i.value;if(!exam)persist()})}return d}
 function saveQ(id,exam=false){let x=Q.find(z=>z.id===id);let state=exam?examAnswers:saved.ans;if(x.type==="选择"){if(state[id]===undefined){alert("请先选择答案");return}if(exam){alert("本题答案已记录，交卷后统一评分。");return}let ok=state[id]===x.a;if(!ok&&!saved.wrong.includes(id))saved.wrong.push(id);if(ok)saved.wrong=saved.wrong.filter(z=>z!==id);toggle(id,true);alert(ok?"回答正确！":"回答错误，正确答案："+ "ABCDEF"[x.a]);}else{state[id]=document.getElementById("in-"+id).value;if(exam){alert("作答已记录，交卷后查看参考答案。");return}alert("作答已保存。")}persist()}
 function toggle(id,force){let e=document.getElementById("ans-"+id);if(e)e.classList.toggle("show",force===undefined?!e.classList.contains("show"):force)}
 function allAnswers(show){document.querySelectorAll(".answer").forEach(e=>e.classList.toggle("show",show))}
 function mock(box){examDone=false;examAnswers={};const pick=(f,n)=>{let a=Q.filter(f);for(let k=a.length-1;k>0;k--){let r=Math.floor(Math.random()*(k+1));[a[k],a[r]]=[a[r],a[k]]}return a.sort((x,y)=>(y.level==="老师原题")-(x.level==="老师原题")).slice(0,n)};let qs=[...["第一章","第二章","第三章","第四章","第五章","第六章","第七章"].flatMap(ch=>pick(x=>x.type==="选择"&&x.ch===ch,ch==="第七章"?2:3)),...pick(x=>x.type==="计算",3),...pick(x=>x.type==="应用",3),...pick(x=>x.type==="算法",1)];box.innerHTML=`<div class="panel"><h2>期末模拟卷 A</h2><p class="muted">严格按老师给出的题型与分值：20单选（40分）+3计算（24分）+3应用（27分）+1算法（9分）。建议限时100分钟。</p><div class="toolbar"><button class="btn primary" id="submit">交卷并评分</button><button class="btn" onclick="view('mock')">重新生成本卷</button></div><div id="result"></div></div><div id="mocklist"></div>`;let l=document.getElementById("mocklist");qs.forEach(x=>l.appendChild(card(x,true)));document.getElementById("submit").onclick=()=>{document.querySelectorAll("#mocklist textarea").forEach(t=>{let id=t.id.slice(3);examAnswers[id]=t.value});examDone=true;let m=qs.filter(x=>x.type==="选择"),r=m.filter(x=>examAnswers[x.id]===x.a).length;m.forEach(x=>{if(examAnswers[x.id]!==x.a&&!saved.wrong.includes(x.id))saved.wrong.push(x.id);if(examAnswers[x.id]===x.a)saved.wrong=saved.wrong.filter(z=>z!==x.id)});document.getElementById("result").innerHTML=`<div class="panel"><div class="muted">选择题客观得分（主观题请核对答案自评）</div><div class="score">${r*2}/40分</div><p>选择题答对 ${r}/20。计算、应用、算法共60分，请按步骤和结论自行核对。</p></div>`;document.querySelectorAll("#mocklist input").forEach(i=>i.disabled=true);document.querySelectorAll("#mocklist .answer").forEach(a=>a.classList.add("show"));document.getElementById("submit").disabled=true;persist();scrollTo({top:0,behavior:"smooth"})}}
+
+function renderIndex(box){
+  const chapters=["第一章","第二章","第三章","第四章","第五章","第六章","第七章"];
+  box.innerHTML='<div class="panel"><h2>题目索引目录</h2><p class="muted">按章节和题型定位题目。点击任意题目即可跳转到原题位置。</p><div class="toolbar"><input id="indexSearch" type="search" placeholder="搜索题号、题目关键词或章节"><select id="indexType"><option value="全部">全部题型</option><option>选择</option><option>计算</option><option>应用</option><option>算法</option></select></div><p class="muted" id="indexCount"></p></div><div id="indexGroups"></div>';
+  const groups=document.getElementById("indexGroups");
+  function draw(){
+    const term=document.getElementById("indexSearch").value.trim().toLowerCase();
+    const type=document.getElementById("indexType").value;
+    groups.innerHTML="";
+    let shown=0;
+    chapters.forEach(ch=>{
+      const items=Q.map((q,i)=>({q,i})).filter(({q,i})=>q.ch===ch&&(type==="全部"||q.type===type)&&(!term||String(i+1).includes(term)||q.id.toLowerCase().includes(term)||q.q.toLowerCase().includes(term)||q.ch.includes(term)));
+      if(!items.length)return;
+      shown+=items.length;
+      const section=document.createElement("section");
+      section.className="panel index-group";
+      const heading=document.createElement("h3");
+      heading.textContent=ch+" · "+items.length+"道";
+      section.appendChild(heading);
+      const types=["选择","计算","应用","算法"];
+      types.forEach(t=>{
+        const subset=items.filter(x=>x.q.type===t);
+        if(!subset.length)return;
+        const label=document.createElement("p");label.className="muted";label.textContent=t+"题";section.appendChild(label);
+        const grid=document.createElement("div");grid.className="index-items";
+        subset.forEach(({q,i})=>{
+          const btn=document.createElement("button");btn.className="index-item";
+          const title=document.createElement("span");title.textContent="第"+(i+1)+"题 · "+q.q;btn.appendChild(title);
+          const meta=document.createElement("small");meta.textContent=q.level+" · "+(saved.ans[q.id]!==undefined?"已作答":"未作答")+(saved.wrong.includes(q.id)?" · 错题":"");btn.appendChild(meta);
+          btn.onclick=()=>jumpToQuestion(q.id,q.ch);grid.appendChild(btn);
+        });
+        section.appendChild(grid);
+      });
+      groups.appendChild(section);
+    });
+    document.getElementById("indexCount").textContent="显示 "+shown+" / "+Q.length+" 道题";
+    if(!shown)groups.innerHTML='<div class="panel">没有找到匹配的题目。</div>';
+  }
+  document.getElementById("indexSearch").oninput=draw;
+  document.getElementById("indexType").onchange=draw;
+  draw();
+}
+function jumpToQuestion(id,ch){
+  view("chapter",ch);
+  setTimeout(()=>{
+    const target=document.querySelector('.q[data-qid="'+id+'"]');
+    if(target){target.scrollIntoView({behavior:"smooth",block:"start"});saveResumePosition(id);}
+  },80);
+}
+function saveResumePosition(id){
+  try{
+    const data={view:active,chapter:chapter,qid:id||null,updated:Date.now()};
+    localStorage.setItem("osResumeV1",JSON.stringify(data));
+  }catch(e){}
+}
+function resumeLast(){
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem("osResumeV1")||"null")}catch(e){}
+  if(!data||!data.qid){alert("还没有可继续的位置。进入题目后，系统会自动记住浏览进度。");return}
+  const q=Q.find(x=>x.id===data.qid);
+  if(!q){alert("上次浏览的题目已不存在，请从题目索引目录进入。");return}
+  jumpToQuestion(q.id,q.ch);
+}
+let resumeScrollTick=false;
+window.addEventListener("scroll",()=>{
+  if(resumeScrollTick)return;
+  resumeScrollTick=true;
+  requestAnimationFrame(()=>{
+    resumeScrollTick=false;
+    const cards=[...document.querySelectorAll(".q[data-qid]")];
+    if(!cards.length)return;
+    const marker=150;
+    let current=cards[0];
+    for(const el of cards){if(el.getBoundingClientRect().top<=marker)current=el;else break;}
+    if(current)saveResumePosition(current.dataset.qid);
+  });
+},{passive:true});
+
 function resetAll(){if(confirm("确定清空本浏览器中的所有答题记录和错题吗？")){saved.ans={};saved.wrong=[];persist();view("home")}}
 stats();
 </script></body></html>
